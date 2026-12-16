@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model PromoCode {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  discount Int
+  activationLimit Int
+  activationCount Int @default(0)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  activations Activation[]
+  @@index([createdAt, id])
+}
+model Activation {
+  id String @id @default(uuid()) @db.Uuid
+  promoCodeId String @db.Uuid
+  email String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  promoCode PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Restrict)
+  @@unique([promoCodeId, email])
+}
