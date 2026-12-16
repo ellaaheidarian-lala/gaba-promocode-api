@@ -7,7 +7,7 @@ const request=require('supertest');
 const {AppModule,configure}=require('../dist/app');
 const {PrismaService}=require('../dist/prisma.service');
 let app,db,api; const codes=[];
-before(async()=>{app=await NestFactory.create(AppModule,{logger:false});configure(app);await app.init();db=app.get(PrismaService);api=request(app.getHttpServer());});
+before(async()=>{app=await NestFactory.create(AppModule,{logger:false});configure(app);await app.listen(0,'127.0.0.1');db=app.get(PrismaService);api=request(app.getHttpServer());});
 after(async()=>{try{if(db){await db.activation.deleteMany({where:{promoCode:{code:{in:codes}}}});await db.promoCode.deleteMany({where:{code:{in:codes}}});}}finally{if(app)await app.close();}});
 async function create(limit=2){const code='TEST-'+randomUUID().toUpperCase();codes.push(code);const r=await api.post('/promo-codes').send({code,discount:20,activationLimit:limit,expiresAt:new Date(Date.now()+3600000).toISOString()});assert.equal(r.status,201,JSON.stringify(r.body));return code;}
 const activate=(code,email)=>api.post('/promo-codes/'+code+'/activate').send({email});
