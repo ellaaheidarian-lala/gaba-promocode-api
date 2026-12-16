@@ -12,7 +12,7 @@ jobs:
           POSTGRES_DB: promo
         ports: ['5432:5432']
         options: >-
-          --health-cmd 'pg_isready -U promo -d promo'
+          --health-cmd "pg_isready -U promo -d promo"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://promo:promo@localhost:5432/promo?schema=public
